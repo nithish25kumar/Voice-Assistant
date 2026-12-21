@@ -14,7 +14,7 @@ def sarvam_speech() -> dict:
     return {
         # "unknown" = detect the spoken language, so STT never needs switching.
         "stt": sarvam.STT(language="unknown", mode="codemix"),
-        "tts": sarvam.TTS(target_language_code="en-IN"),
+        "tts": sarvam.TTS(target_language_code="en-IN", speaker="ritu"),
     }
 
 
