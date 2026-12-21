@@ -7,12 +7,13 @@ from livekit.plugins import silero
 load_dotenv()  # must run before the local imports, which read environment variables
 
 from db import DOCTORS, Clinic, now
+from language_features import LanguageMixin, sarvam_speech
 from receptionist_features import EMERGENCY_NUMBER, SafetyHandoffAgent, log_event
 
 
 def instructions():
     doctors = ", ".join(f"{n} ({s})" for n, s in DOCTORS.items())
-    return f"""You are the phone receptionist of a small clinic. Speak short, plain English,
+    return f"""You are the phone receptionist of a small clinic. Speak short, plain sentences,
 one question at a time, with no lists, symbols or markdown.
 Today is {now():%A, %Y-%m-%d %H:%M} IST. Doctors: {doctors}.
 Hours: Monday to Saturday, 10:00 to 13:00 and 16:00 to 19:00.
@@ -22,7 +23,9 @@ including the phone number digit by digit, and wait for a clear yes.
 Never say something is done unless the tool succeeded.
 Never give medical advice. If the caller describes an emergency such as chest pain,
 trouble breathing or heavy bleeding, tell them to call {EMERGENCY_NUMBER} or go to a hospital now.
-If the caller asks for a person or you cannot help, use transfer_to_staff."""
+If the caller asks for a person or you cannot help, use transfer_to_staff.
+For a language request, use set_language, not transfer_to_staff.
+You cannot arrange callbacks. If a transfer fails, say so and ask them to call again later."""
 
 
 def safe(fn, *args):
@@ -32,7 +35,7 @@ def safe(fn, *args):
         raise ToolError(str(e))
 
 
-class Receptionist(SafetyHandoffAgent):
+class Receptionist(LanguageMixin, SafetyHandoffAgent):
     def __init__(self, clinic: Clinic):
         super().__init__(instructions=instructions())
         self.clinic = clinic
@@ -46,6 +49,7 @@ class Receptionist(SafetyHandoffAgent):
     async def book(self, ctx: RunContext, doctor: str, day: str, time: str, name: str, phone: str):
         """Book after the caller confirms. day is YYYY-MM-DD, time is 24-hour HH:MM."""
         appt_id = safe(self.clinic.book, doctor, day, time, name, phone)
+        log_event(self.call_id, "booked")
         return f"Booked. Appointment id {appt_id}."
 
     @function_tool
@@ -72,9 +76,8 @@ server = AgentServer()
 @server.rtc_session()
 async def entrypoint(ctx: agents.JobContext):
     session = AgentSession(
-        stt="deepgram/nova-3:en",
+        **sarvam_speech(),
         llm="openai/gpt-4.1-mini",
-        tts="cartesia/sonic-3",
         vad=silero.VAD.load(),
         turn_handling={"turn_detection": inference.TurnDetector()},
     )
@@ -82,7 +85,6 @@ async def entrypoint(ctx: agents.JobContext):
     receptionist.call_id = ctx.room.name
     log_event(receptionist.call_id, "call_started")
     await session.start(room=ctx.room, agent=receptionist)
-    await session.generate_reply(instructions="Greet the caller and ask how you can help.")
 
 
 if __name__ == "__main__":
