@@ -1,0 +1,4 @@
+livekit-agents[silero]~=1.9
+python-dotenv
+tzdata
+pytest
