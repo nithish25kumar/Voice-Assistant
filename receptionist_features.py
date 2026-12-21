@@ -55,7 +55,7 @@ class SafetyHandoffAgent(Agent):
             )
         except Exception:
             log_event(self.call_id, "handoff_failed")
-            return "Staff could not be reached. Apologise and offer a callback."
+            return "Staff could not be reached. Apologise and ask them to call again later."
         log_event(self.call_id, "handoff_done")
         self.session.shutdown()
         return "Transferred."
