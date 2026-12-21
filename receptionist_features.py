@@ -5,26 +5,13 @@ Use:  class ClinicReceptionist(SafetyHandoffAgent): ...
 Env:  SIP_OUTBOUND_TRUNK_ID, STAFF_PHONE_NUMBER, EMERGENCY_NUMBER (default 112)
 Dashboard:  python receptionist_features.py
 """
-import json, os, re, time
+import json, os
 from collections import Counter
 
 from livekit.agents import Agent, RunContext, StopResponse, function_tool
 from livekit.agents.beta.workflows import WarmTransferTask
 
-LOG_FILE = os.getenv("CALL_LOG", "calls.jsonl")
-EMERGENCY_NUMBER = os.getenv("EMERGENCY_NUMBER", "112")
-# English only: add the phrases your callers really use, in every language.
-EMERGENCY = re.compile(
-    r"chest pain|can'?t breathe|cannot breathe|(trouble|difficulty) breathing|"
-    r"unconscious|not breathing|heavy bleeding|bleeding heavily|stroke|seizure", re.I)
-
-
-def log_event(call_id: str, event: str) -> None:
-    parent = os.path.dirname(LOG_FILE)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(LOG_FILE, "a") as f:
-        f.write(json.dumps({"call": call_id, "event": event, "ts": time.time()}) + "\n")
+from clinic_shared import EMERGENCY, EMERGENCY_NUMBER, LOG_FILE, log_event
 
 
 class SafetyHandoffAgent(Agent):

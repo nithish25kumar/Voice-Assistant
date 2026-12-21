@@ -29,8 +29,7 @@ load_dotenv(BASE_DIR / ".env")
 from livekit import api as livekit_api
 
 from db import DOCTORS, IST, TIMES, Clinic, clean_phone, now
-from language_features import LANGUAGES
-from receptionist_features import EMERGENCY, EMERGENCY_NUMBER, LOG_FILE, log_event
+from clinic_shared import EMERGENCY, EMERGENCY_NUMBER, LANGUAGES, LOG_FILE, log_event
 
 WEB_DIR = BASE_DIR / "web"
 DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "clinic.db"))

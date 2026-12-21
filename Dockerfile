@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-COPY agent.py db.py language_features.py receptionist_features.py web_server.py start.sh ./
+COPY agent.py clinic_shared.py db.py language_features.py receptionist_features.py web_server.py start.sh ./
 COPY web ./web
 
 RUN chmod +x /app/start.sh

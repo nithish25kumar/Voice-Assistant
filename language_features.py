@@ -7,7 +7,7 @@ Use:      session = AgentSession(**sarvam_speech(), llm=your_llm)
 from livekit.agents import RunContext, function_tool
 from livekit.plugins import sarvam
 
-LANGUAGES = {"english": "en-IN", "tamil": "ta-IN"}
+from clinic_shared import LANGUAGES
 
 
 def sarvam_speech() -> dict:
