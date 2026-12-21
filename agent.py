@@ -1,7 +1,8 @@
 import os
 from dotenv import load_dotenv
 from livekit import agents
-from livekit.agents import AgentServer, AgentSession, RunContext, ServerEnvOption, function_tool, inference
+from livekit.agents import AgentServer, AgentSession, RunContext, function_tool, inference
+from livekit.agents.worker import ServerEnvOption
 from livekit.agents.llm import ToolError
 from livekit.plugins import silero
 
