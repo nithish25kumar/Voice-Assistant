@@ -22,8 +22,12 @@ services:
         value: "112"
       - key: RUN_AGENT
         value: "1"
+      - key: AGENT_EXECUTOR
+        value: "thread"
       - key: AGENT_IDLE_PROCESSES
         value: "0"
+      - key: AGENT_LOAD_THRESHOLD
+        value: "0.95"
       # Optional: if you attach a Render persistent disk mounted at /data, set:
       # - key: DB_PATH
       #   value: /data/clinic.db

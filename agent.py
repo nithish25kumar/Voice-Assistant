@@ -1,7 +1,8 @@
+import math
 import os
 from dotenv import load_dotenv
 from livekit import agents
-from livekit.agents import AgentServer, AgentSession, RunContext, function_tool, inference
+from livekit.agents import AgentServer, AgentSession, JobExecutorType, RunContext, function_tool, inference
 from livekit.agents.worker import ServerEnvOption
 from livekit.agents.llm import ToolError
 from livekit.plugins import silero
@@ -73,10 +74,20 @@ class Receptionist(LanguageMixin, SafetyHandoffAgent):
 
 
 server = AgentServer(
+    job_executor_type=(
+        JobExecutorType.THREAD
+        if os.getenv("AGENT_EXECUTOR", "thread").lower() == "thread"
+        else JobExecutorType.PROCESS
+    ),
     num_idle_processes=ServerEnvOption(
         dev_default=0,
         prod_default=int(os.getenv("AGENT_IDLE_PROCESSES", "0")),
     ),
+    load_threshold=ServerEnvOption(
+        dev_default=math.inf,
+        prod_default=float(os.getenv("AGENT_LOAD_THRESHOLD", "0.95")),
+    ),
+    initialize_process_timeout=float(os.getenv("AGENT_INIT_TIMEOUT", "60")),
 )
 
 
