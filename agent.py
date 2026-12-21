@@ -75,7 +75,7 @@ class Receptionist(LanguageMixin, SafetyHandoffAgent):
 server = AgentServer(
     num_idle_processes=ServerEnvOption(
         dev_default=0,
-        prod_default=int(os.getenv("AGENT_IDLE_PROCESSES", "1")),
+        prod_default=int(os.getenv("AGENT_IDLE_PROCESSES", "0")),
     ),
 )
 

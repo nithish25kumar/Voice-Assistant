@@ -23,7 +23,7 @@ services:
       - key: RUN_AGENT
         value: "1"
       - key: AGENT_IDLE_PROCESSES
-        value: "1"
+        value: "0"
       # Optional: if you attach a Render persistent disk mounted at /data, set:
       # - key: DB_PATH
       #   value: /data/clinic.db
