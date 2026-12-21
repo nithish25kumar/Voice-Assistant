@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: clinic-receptionist-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: SIP_OUTBOUND_TRUNK_ID
+        sync: false
+      - key: STAFF_PHONE_NUMBER
+        sync: false
+      - key: EMERGENCY_NUMBER
+        value: "112"
+      - key: RUN_AGENT
+        value: "1"
+      - key: AGENT_IDLE_PROCESSES
+        value: "1"
+      # Optional: if you attach a Render persistent disk mounted at /data, set:
+      # - key: DB_PATH
+      #   value: /data/clinic.db
+      # - key: CALL_LOG
+      #   value: /data/calls.jsonl

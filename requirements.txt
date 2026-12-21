@@ -1,4 +1,7 @@
 livekit-agents[silero]~=1.9
+livekit-plugins-sarvam~=1.9
+livekit-api
+aiohttp>=3.9
 python-dotenv
 tzdata
 pytest

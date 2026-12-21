@@ -33,7 +33,7 @@ from language_features import LANGUAGES
 from receptionist_features import EMERGENCY, EMERGENCY_NUMBER, LOG_FILE, log_event
 
 WEB_DIR = BASE_DIR / "web"
-DB_PATH = str(BASE_DIR / "clinic.db")
+DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "clinic.db"))
 LOG_PATH = Path(LOG_FILE) if Path(LOG_FILE).is_absolute() else BASE_DIR / LOG_FILE
 
 CLINIC_HOURS_TEXT = "Monday to Saturday, 10:00–13:00 and 16:00–19:00 IST"
@@ -44,18 +44,13 @@ EVENING_SLOTS = [t for t in TIMES if int(t.split(":")[0]) >= 16]
 def clinic_is_open(dt: datetime | None = None) -> tuple[bool, str]:
     dt = dt or now()
     if dt.weekday() == 6:
-        return False, "Closed today (Sunday)"
+        return False, "Closed (Sunday)"
     minutes = dt.hour * 60 + dt.minute
     if 10 * 60 <= minutes < 13 * 60:
-        return True, "Open · Morning session (until 13:00 IST)"
+        return True, "Open Now"
     if 16 * 60 <= minutes < 19 * 60:
-        return True, "Open · Evening session (until 19:00 IST)"
-    if minutes < 10 * 60:
-        return False, "Opens today at 10:00 IST"
-    if minutes < 16 * 60:
-        return False, "Break · Reopens at 16:00 IST"
-    next_day = "Monday" if dt.weekday() == 5 else "tomorrow"
-    return False, f"Closed · Opens {next_day} at 10:00 IST"
+        return True, "Open Now"
+    return False, "Closed"
 
 
 def get_day_slots(clinic: Clinic, doctor: str, day: str) -> dict[str, Any]:
@@ -416,7 +411,7 @@ class ChatSessionManager:
                 return {
                     "reply": self._t(
                         lang,
-                        "I logged your request for clinic staff, but phone transfer is not configured yet (SIP_OUTBOUND_TRUNK_ID / STAFF_PHONE_NUMBER). Please try again later or book online in this portal.",
+                        "I've noted your request to speak with our clinic staff. Phone transfer is temporarily unavailable—please try again later or book directly here.",
                         "ஊழியருடன் பேசுவதற்கான கோரிக்கை பதிவு செய்யப்பட்டது. ஆனால் தொலைபேசி மாற்றம் இன்னும் அமைக்கப்படவில்லை. தயவுசெய்து பின்னர் முயற்சிக்கவும்.",
                     ),
                     "language": lang,
@@ -611,7 +606,7 @@ class ChatSessionManager:
                 return {
                     "reply": self._t(
                         lang,
-                        f"Which day would you like to see {draft['doctor']}? You can say today, tomorrow, Monday, or a date like YYYY-MM-DD.",
+                        f"Which day would you like to see {draft['doctor']}? You can say today, tomorrow, Monday, or a specific date.",
                         f"{draft['doctor']} அவர்களை எந்த நாள் பார்க்க விரும்புகிறீர்கள்? இன்று, நாளை அல்லது தேதியைச் சொல்லவும்.",
                     ),
                     "language": lang,
@@ -725,11 +720,24 @@ def make_app() -> web.Application:
     app["clinic"] = clinic
     app["chat"] = chat_mgr
 
+    allowed_origin = os.getenv("ALLOWED_ORIGIN", "").strip()
+
     @web.middleware
     async def no_cache_api(request: web.Request, handler):
+        if request.method == "OPTIONS" and request.path.startswith("/api/") and allowed_origin:
+            return web.Response(
+                status=204,
+                headers={
+                    "Access-Control-Allow-Origin": allowed_origin,
+                    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+                    "Access-Control-Allow-Headers": "Content-Type",
+                },
+            )
         resp = await handler(request)
         if request.path.startswith("/api/"):
             resp.headers["Cache-Control"] = "no-store"
+            if allowed_origin:
+                resp.headers["Access-Control-Allow-Origin"] = allowed_origin
         return resp
 
     app.middlewares.append(no_cache_api)
@@ -916,7 +924,7 @@ def make_app() -> web.Application:
         lk_secret = os.getenv("LIVEKIT_API_SECRET", "").strip()
         if not (lk_url and lk_key and lk_secret):
             return json_error(
-                "LiveKit credentials are missing in .env (LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET).",
+                "Voice calling is temporarily unavailable. Please use the chat or booking form.",
                 503,
             )
         try:
@@ -972,7 +980,8 @@ def make_app() -> web.Application:
 
 
 if __name__ == "__main__":
-    host = os.getenv("WEB_HOST", "127.0.0.1")
-    port = int(os.getenv("WEB_PORT", "8080"))
+    default_host = "0.0.0.0" if os.getenv("PORT") else "127.0.0.1"
+    host = os.getenv("WEB_HOST", default_host)
+    port = int(os.getenv("PORT") or os.getenv("WEB_PORT", "8080"))
     print(f"Clinic Receptionist Web UI running at http://{host}:{port}")
     web.run_app(make_app(), host=host, port=port, print=None)

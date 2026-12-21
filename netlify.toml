@@ -1,0 +1,16 @@
+[build]
+  publish = "web"
+
+# Proxy API requests to your deployed Python backend (Render / Railway).
+# Replace the URL below with your real backend URL after deploying it.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND-URL.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# web/index.html references /static/styles.css and /static/app.js (matching web_server.py).
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200

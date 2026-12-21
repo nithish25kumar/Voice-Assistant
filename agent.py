@@ -1,6 +1,7 @@
+import os
 from dotenv import load_dotenv
 from livekit import agents
-from livekit.agents import AgentServer, AgentSession, RunContext, function_tool, inference
+from livekit.agents import AgentServer, AgentSession, RunContext, ServerEnvOption, function_tool, inference
 from livekit.agents.llm import ToolError
 from livekit.plugins import silero
 
@@ -70,7 +71,12 @@ class Receptionist(LanguageMixin, SafetyHandoffAgent):
         return "Rescheduled."
 
 
-server = AgentServer()
+server = AgentServer(
+    num_idle_processes=ServerEnvOption(
+        dev_default=0,
+        prod_default=int(os.getenv("AGENT_IDLE_PROCESSES", "1")),
+    ),
+)
 
 
 @server.rtc_session()

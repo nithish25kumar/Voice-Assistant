@@ -20,6 +20,9 @@ EMERGENCY = re.compile(
 
 
 def log_event(call_id: str, event: str) -> None:
+    parent = os.path.dirname(LOG_FILE)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     with open(LOG_FILE, "a") as f:
         f.write(json.dumps({"call": call_id, "event": event, "ts": time.time()}) + "\n")
 

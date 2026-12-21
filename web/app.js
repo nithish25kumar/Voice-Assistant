@@ -4,11 +4,11 @@
   const PAGE_META = {
     desk: {
       title: "Reception Desk",
-      subtitle: "Talk by voice or chat — directly linked to clinic.db, LiveKit, and Sarvam speech",
+      subtitle: "Talk by voice or chat to book and manage appointments",
     },
     book: {
       title: "Book Appointment",
-      subtitle: "Choose a doctor, pick a live IST slot, and confirm with digit-by-digit read-back",
+      subtitle: "Choose a doctor, pick a convenient time, and confirm your visit",
     },
     lookup: {
       title: "My Appointments",
@@ -16,13 +16,27 @@
     },
     schedule: {
       title: "Staff Schedule",
-      subtitle: "Real-time appointment list read directly from clinic.db",
+      subtitle: "View and manage upcoming clinic appointments",
     },
     analytics: {
       title: "Calls & Safety",
-      subtitle: "Live call log analytics and emergency escalation rules from receptionist_features.py",
+      subtitle: "Overview of clinic calls, bookings, and safety alerts",
     },
   };
+
+  const EVENT_LABELS = {
+    call_started: "Call started",
+    booked: "Booked",
+    rescheduled: "Rescheduled",
+    cancelled: "Cancelled",
+    emergency: "Emergency alert",
+    handoff_requested: "Staff requested",
+    handoff_failed: "Staff unavailable",
+  };
+
+  function eventLabel(ev) {
+    return EVENT_LABELS[ev] || String(ev || "Activity").replace(/_/g, " ");
+  }
 
   const state = {
     config: null,
@@ -164,25 +178,17 @@
     $("#openDot").className = `dot ${cfg.is_open ? "open" : "closed"}`;
     $("#openText").textContent = cfg.status_label;
     $("#sidebarEmergencyNum").textContent = cfg.emergency_number;
-    $("#anEmergencyNum").textContent = `Escalation: ${cfg.emergency_number}`;
+    $("#anEmergencyNum").textContent = `Helpline: ${cfg.emergency_number}`;
 
-    const { livekit_configured, sarvam_configured, sip_configured } = cfg.integrations;
-    $("#statVoiceStatus").textContent = livekit_configured ? "Configured" : "Setup needed";
+    const { livekit_configured, sarvam_configured } = cfg.integrations;
+    $("#statVoiceStatus").textContent = livekit_configured ? "Available" : "Unavailable";
     $("#statVoiceMeta").textContent = sarvam_configured
-      ? "LiveKit + Sarvam ready"
-      : "Add SARVAM_API_KEY in .env";
-
-    $("#integrationPills").innerHTML = [
-      pillHtml("LiveKit", livekit_configured),
-      pillHtml("Sarvam Speech", sarvam_configured),
-      pillHtml("SIP Transfer", sip_configured),
-    ].join("");
+      ? "English & தமிழ்"
+      : "Use chat anytime";
 
     $("#safetyIntegrationList").innerHTML = [
-      `<div class="integration-item"><span>Emergency Number</span><strong>${esc(cfg.emergency_number)}</strong></div>`,
-      `<div class="integration-item"><span>LiveKit Cloud</span>${pillHtml(livekit_configured ? "Ready" : "Missing", livekit_configured)}</div>`,
-      `<div class="integration-item"><span>Sarvam AI (EN / தமிழ்)</span>${pillHtml(sarvam_configured ? "Ready" : "Missing", sarvam_configured)}</div>`,
-      `<div class="integration-item"><span>SIP Staff Transfer</span>${pillHtml(sip_configured ? "Ready" : "Not set", sip_configured)}</div>`,
+      `<div class="integration-item"><span>Emergency Helpline</span><strong>${esc(cfg.emergency_number)}</strong></div>`,
+      `<div class="integration-item"><span>Languages</span><strong>English &amp; தமிழ்</strong></div>`,
     ].join("");
 
     renderDoctorCards();
@@ -307,12 +313,12 @@
     if (!window.LivekitClient || !window.LivekitClient.Room) {
       setVoiceUI(
         "error",
-        "LiveKit browser SDK failed to load. Check internet connection or use Instant Chat on the right."
+        "Voice calling is unavailable right now. Please use Receptionist Chat on the right."
       );
       return;
     }
 
-    setVoiceUI("connecting", "Requesting secure LiveKit room token…");
+    setVoiceUI("connecting", "Connecting to our receptionist…");
     try {
       const callerName = $("#callerNameInput").value.trim() || "Website Visitor";
       const tokenData = await api("/api/livekit/token", {
@@ -351,19 +357,18 @@
       await room.connect(tokenData.url, tokenData.token);
       await room.localParticipant.setMicrophoneEnabled(true);
 
-      $("#voiceRoomName").textContent = tokenData.room;
       const hasRemote = room.remoteParticipants.size > 0;
       $("#voiceAgentStatus").textContent = hasRemote
         ? "Receptionist joined"
-        : "Waiting for agent.py dev…";
+        : "Waiting for receptionist…";
 
       setVoiceUI("live", "Microphone live — say hello in English or Tamil.");
       startTimer();
-      toast("Connected to LiveKit room", "success");
+      toast("Call connected", "success");
     } catch (err) {
       cleanupVoice();
       setVoiceUI("error", err.message || "Could not start voice call.");
-      toast(err.message || "Voice connection failed", "error");
+      toast(err.message || "Could not connect call", "error");
     }
   }
 
@@ -467,7 +472,7 @@
     $("#chatMessages").innerHTML = "";
     addChatMessage(
       "bot",
-      "Welcome to CareDesk Clinic! Would you like to continue in English or தமிழ்? I can book, check, or manage appointments directly in clinic.db."
+      "Welcome to CareDesk Clinic! Would you like to continue in English or தமிழ்? I can help you book, check, or manage appointments."
     );
   }
 
@@ -622,12 +627,12 @@
     if (phone.length !== 10) return showFormErr(errEl, "A 10-digit phone number is required.");
 
     $("#confirmModalBody").innerHTML = `
-      <p class="modal-subtitle">Please verify these details (including the phone number digit by digit) before saving:</p>
+      <p class="modal-subtitle">Please verify your appointment details before confirming:</p>
       <div class="readback-box">
         <div><strong>Doctor:</strong> ${esc(state.booking.doctor)}</div>
         <div><strong>Date &amp; Time:</strong> <span class="tabular">${esc(state.booking.day)} at ${esc(state.booking.time)} IST</span></div>
         <div><strong>Patient:</strong> ${esc(name)}</div>
-        <div><strong>Phone (digit by digit):</strong></div>
+        <div><strong>Phone Number:</strong></div>
         <div class="readback-phone tabular">${esc(spacedDigits(phone))}</div>
       </div>
     `;
@@ -808,18 +813,17 @@
       state.analyticsData = data;
       $("#anCalls").textContent = data.total_calls;
       $("#anEvents").textContent = data.total_events;
-      $("#anLogFile").textContent = data.log_file;
       $("#anEmergencies").textContent = data.events.emergency || 0;
       const handoffReq = data.events.handoff_requested || 0;
       const handoffFail = data.events.handoff_failed || 0;
       $("#anHandoffs").textContent = handoffReq;
-      $("#anHandoffFailMeta").textContent = `${handoffFail} unavailable/failed`;
+      $("#anHandoffFailMeta").textContent = `${handoffFail} unavailable`;
 
       const entries = Object.entries(data.events);
       const maxVal = Math.max(1, ...entries.map(([, n]) => n));
       const bars = $("#eventBars");
       if (!entries.length) {
-        bars.innerHTML = `<div class="empty-inline">No events recorded in calls.jsonl yet.</div>`;
+        bars.innerHTML = `<div class="empty-inline">No activity recorded yet.</div>`;
       } else {
         bars.innerHTML = entries
           .map(([ev, n]) => {
@@ -834,7 +838,7 @@
                 : "";
             return `
               <div class="bar-row">
-                <span><code>${esc(ev)}</code></span>
+                <span>${esc(eventLabel(ev))}</span>
                 <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
                 <strong class="tabular">${n}</strong>
               </div>`;
@@ -856,7 +860,7 @@
     );
     const tbody = $("#analyticsTbody");
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="3" class="empty-cell">No matching events logged.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="3" class="empty-cell">No matching activity found.</td></tr>`;
       return;
     }
     tbody.innerHTML = rows
@@ -869,8 +873,8 @@
         return `
           <tr>
             <td class="tabular">${esc(r.ts_ist || "—")}</td>
-            <td><code>${esc(r.call)}</code></td>
-            <td><span class="badge ${cls}">${esc(r.event)}</span></td>
+            <td>${esc(r.call)}</td>
+            <td><span class="badge ${cls}">${esc(eventLabel(r.event))}</span></td>
           </tr>`;
       })
       .join("");
@@ -888,10 +892,10 @@
     out.classList.remove("hidden", "safe", "alert");
     if (res.is_emergency) {
       out.classList.add("alert");
-      out.textContent = `EMERGENCY TRIGGERED (matched "${res.matched}") → Direct caller to call ${res.emergency_number} immediately.`;
+      out.textContent = `Urgent symptoms detected ("${res.matched}"). Please call ${res.emergency_number} immediately.`;
     } else {
       out.classList.add("safe");
-      out.textContent = "No emergency keyword matched. Handled by normal booking flow.";
+      out.textContent = "Not marked urgent. Handled as a normal appointment inquiry.";
     }
   }
 
@@ -1032,14 +1036,6 @@
       setVoiceUI("idle", "Call ended. Click below to start another voice call.");
       refreshDeskStats();
     });
-    $("#copyAgentCmd").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText($("#agentCmd").textContent);
-        toast("Command copied", "success");
-      } catch (_) {
-        toast("Copy failed — select and copy manually");
-      }
-    });
 
     // Chat
     $("#chatForm").addEventListener("submit", (e) => {
@@ -1143,7 +1139,7 @@
       await loadConfig();
       await refreshDeskStats();
     } catch (err) {
-      toast("Failed to connect to backend server", "error");
+      toast("Unable to reach the clinic service. Please refresh.", "error");
       console.error(err);
     }
   }

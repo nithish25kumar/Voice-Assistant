@@ -1,4 +1,5 @@
 """SQLite storage for appointments. All times are clinic local time (IST)."""
+import os
 import sqlite3
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -13,8 +14,15 @@ def now():
 
 
 class Clinic:
-    def __init__(self, path="clinic.db"):
-        self.con = sqlite3.connect(path)
+    def __init__(self, path=None):
+        db_path = path if path is not None else os.getenv("DB_PATH", "clinic.db")
+        if db_path != ":memory:":
+            parent = os.path.dirname(db_path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+        self.con = sqlite3.connect(db_path, timeout=10)
+        self.con.execute("PRAGMA journal_mode=WAL;")
+        self.con.execute("PRAGMA busy_timeout=5000;")
         self.con.executescript("""
             CREATE TABLE IF NOT EXISTS appt(
                 id INTEGER PRIMARY KEY, doctor TEXT, start TEXT,

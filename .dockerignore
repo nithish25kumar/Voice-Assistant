@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.venv
+venv
+__pycache__
+*.pyc
+.DS_Store
+clinic.db
+clinic.db-wal
+clinic.db-shm
+calls.jsonl
+test_db.py
+netlify.toml
+render.yaml

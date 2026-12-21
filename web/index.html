@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clinic Receptionist · Desk & Voice Portal</title>
+  <title>CareDesk Clinic · Appointments &amp; Reception</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -113,7 +113,7 @@
 
         <div class="topbar-title">
           <h1 id="pageTitle">Reception Desk</h1>
-          <p id="pageSubtitle">Talk by voice or chat — directly linked to clinic.db, LiveKit, and Sarvam speech</p>
+          <p id="pageSubtitle">Talk by voice or chat to book and manage appointments</p>
         </div>
 
         <div class="topbar-actions">
@@ -148,14 +148,14 @@
             <span class="stat-meta" id="statTotalSlotsMeta">Across 2 doctors</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">Total Calls Logged</span>
+            <span class="stat-label">Total Calls</span>
             <strong class="stat-value tabular" id="statTotalCalls">0</strong>
-            <span class="stat-meta">From calls.jsonl</span>
+            <span class="stat-meta">All inquiries handled</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">Voice Engine</span>
+            <span class="stat-label">Voice Receptionist</span>
             <strong class="stat-value stat-value-sm" id="statVoiceStatus">Checking…</strong>
-            <span class="stat-meta" id="statVoiceMeta">LiveKit + Sarvam AI</span>
+            <span class="stat-meta" id="statVoiceMeta">English &amp; தமிழ்</span>
           </article>
         </div>
 
@@ -164,8 +164,8 @@
           <div class="card voice-card">
             <div class="card-header">
               <div>
-                <h2>Live Voice Receptionist</h2>
-                <p>Connects directly to your <code>agent.py</code> LiveKit worker</p>
+                <h2>Voice Receptionist</h2>
+                <p>Speak with our receptionist in English or Tamil</p>
               </div>
               <span class="badge badge-neutral" id="voiceStateBadge">Ready</span>
             </div>
@@ -211,17 +211,7 @@
             </div>
 
             <div class="voice-room-info hidden" id="voiceRoomInfo">
-              <span>Room: <code id="voiceRoomName">-</code></span>
-              <span>Agent: <strong id="voiceAgentStatus">Waiting for worker…</strong></span>
-            </div>
-
-            <div class="voice-hint">
-              <div class="hint-title">To answer calls with your Python agent</div>
-              <div class="cmd-row">
-                <code id="agentCmd">./venv/bin/python agent.py dev</code>
-                <button class="btn btn-ghost btn-xs" id="copyAgentCmd">Copy</button>
-              </div>
-              <div class="integration-pills" id="integrationPills"></div>
+              <span>Status: <strong id="voiceAgentStatus">Connecting to receptionist…</strong></span>
             </div>
           </div>
 
@@ -229,8 +219,8 @@
           <div class="card chat-card">
             <div class="card-header">
               <div>
-                <h2>Instant Receptionist Chat</h2>
-                <p>Works anytime — books directly into <code>clinic.db</code> with safety checks</p>
+                <h2>Receptionist Chat</h2>
+                <p>Ask about timings, doctors, or book an appointment</p>
               </div>
               <button class="btn btn-ghost btn-xs" id="resetChatBtn">New chat</button>
             </div>
@@ -243,7 +233,7 @@
               <button class="chip" data-prompt="What are your clinic hours?">Clinic hours</button>
               <button class="chip" data-prompt="Switch to Tamil">தமிழ்</button>
               <button class="chip" data-prompt="Speak to staff">Speak to staff</button>
-              <button class="chip chip-warn" data-prompt="I have chest pain">Test emergency</button>
+              <button class="chip chip-warn" data-prompt="I have chest pain">Emergency help</button>
             </div>
 
             <form class="chat-form" id="chatForm">
@@ -296,7 +286,7 @@
             <div class="card-header">
               <div>
                 <h2>3. Patient Details</h2>
-                <p>We read details back before saving to <code>clinic.db</code></p>
+                <p>Please double-check your details before confirming</p>
               </div>
             </div>
 
@@ -308,7 +298,7 @@
               <div class="field">
                 <label for="bookPhone">10-digit Phone Number</label>
                 <input type="tel" id="bookPhone" class="input tabular" placeholder="e.g. +91 98765 43210" required />
-                <span class="field-hint">Accepts +91 or spaces; last 10 digits are saved.</span>
+                <span class="field-hint">Enter your 10-digit mobile number.</span>
               </div>
               <div class="form-error hidden" id="bookError"></div>
               <div class="field-full">
@@ -348,7 +338,7 @@
               </div>
             </div>
             <div class="summary-note">
-              Before saving, you will verify the phone number digit by digit — matching the voice receptionist's safety protocol.
+              You will review and confirm your details before your appointment is finalized.
             </div>
             <div class="booking-receipt hidden" id="bookingReceipt">
               <div class="receipt-check">✓</div>
@@ -452,22 +442,22 @@
           <article class="stat-card">
             <span class="stat-label">Unique Calls</span>
             <strong class="stat-value tabular" id="anCalls">0</strong>
-            <span class="stat-meta" id="anLogFile">calls.jsonl</span>
+            <span class="stat-meta">Unique conversations</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">Total Events</span>
+            <span class="stat-label">Total Activity</span>
             <strong class="stat-value tabular" id="anEvents">0</strong>
-            <span class="stat-meta">All logged actions</span>
+            <span class="stat-meta">All clinic actions</span>
           </article>
           <article class="stat-card">
             <span class="stat-label">Emergency Alerts</span>
             <strong class="stat-value tabular" id="anEmergencies">0</strong>
-            <span class="stat-meta" id="anEmergencyNum">Escalation: 112</span>
+            <span class="stat-meta" id="anEmergencyNum">Helpline: 112</span>
           </article>
           <article class="stat-card">
-            <span class="stat-label">Staff Handoffs</span>
+            <span class="stat-label">Staff Requests</span>
             <strong class="stat-value tabular" id="anHandoffs">0</strong>
-            <span class="stat-meta" id="anHandoffFailMeta">0 unavailable/failed</span>
+            <span class="stat-meta" id="anHandoffFailMeta">0 unavailable</span>
           </article>
         </div>
 
@@ -475,8 +465,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2>Event Breakdown</h2>
-                <p>Live summary matching <code>python receptionist_features.py</code></p>
+                <h2>Activity Summary</h2>
+                <p>Overview of calls, bookings, and requests</p>
               </div>
               <button class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">Refresh</button>
             </div>
@@ -486,8 +476,8 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2>Emergency Filter Tester</h2>
-                <p>Tests the exact regex from <code>receptionist_features.py</code></p>
+                <h2>Emergency Symptom Check</h2>
+                <p>Check whether a message is flagged as urgent</p>
               </div>
             </div>
             <form id="emergencyTestForm" class="tester-form">
@@ -509,18 +499,18 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>Recent Event Log</h2>
-              <p>Latest 40 entries from <code>calls.jsonl</code> in IST</p>
+              <h2>Recent Activity</h2>
+              <p>Latest 40 clinic entries</p>
             </div>
             <select id="eventTypeFilter" class="input input-sm">
-              <option value="">All events</option>
-              <option value="call_started">call_started</option>
-              <option value="booked">booked</option>
-              <option value="rescheduled">rescheduled</option>
-              <option value="cancelled">cancelled</option>
-              <option value="emergency">emergency</option>
-              <option value="handoff_requested">handoff_requested</option>
-              <option value="handoff_failed">handoff_failed</option>
+              <option value="">All activity</option>
+              <option value="call_started">Call started</option>
+              <option value="booked">Booked</option>
+              <option value="rescheduled">Rescheduled</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="emergency">Emergency alert</option>
+              <option value="handoff_requested">Staff requested</option>
+              <option value="handoff_failed">Staff unavailable</option>
             </select>
           </div>
           <div class="table-wrap">
@@ -528,12 +518,12 @@
               <thead>
                 <tr>
                   <th>Time (IST)</th>
-                  <th>Call / Session ID</th>
-                  <th>Event</th>
+                  <th>Reference</th>
+                  <th>Activity</th>
                 </tr>
               </thead>
               <tbody id="analyticsTbody">
-                <tr><td colspan="3" class="empty-cell">No events logged yet.</td></tr>
+                <tr><td colspan="3" class="empty-cell">No activity yet.</td></tr>
               </tbody>
             </table>
           </div>
@@ -606,6 +596,6 @@
 
   <!-- LiveKit browser SDK (loaded gracefully; chat & booking work offline too) -->
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/dist/livekit-client.umd.min.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=2" defer></script>
 </body>
 </html>
