@@ -1,7 +1,7 @@
 """Measure the silence a caller hears before each reply, using real speech.
 
-Prints two times per reply: "first sound", which may be the short "Okay.", and "answer",
-when the actual reply starts.
+Prints two numbers per reply: "first sound", which is usually a short "Okay.", and "pause
+after it", the silence before the actual answer (0 when the answer follows on directly).
 
 Synthesises a caller with Sarvam, plays it into the agent in real time, and times the gap
 from the caller's last audible sample to the agent's first audible sample. Uses your
@@ -94,14 +94,16 @@ class Speaker(io.AudioOutput):
     def __init__(self):
         super().__init__(label="speaker", capabilities=io.AudioOutputCapabilities(pause=False))
         self.start, self.length, self.heard, self.timer = None, 0.0, None, None
+        self.answer, self.dry_at = None, 0.0
         self.first_heard = asyncio.Event()
+        self.pauses = []
         self.onsets = []  # when each separate utterance became audible
 
     async def capture_frame(self, frame):
         await super().capture_frame(frame)
         if self.start is None:
             self.start = time.perf_counter()
-            self.heard = None
+            self.heard = self.answer = None
             self.on_playback_started(created_at=time.time())
         if self.heard is None:
             loud = np.flatnonzero(np.abs(np.frombuffer(frame.data, np.int16)) > AUDIBLE)
@@ -109,6 +111,17 @@ class Speaker(io.AudioOutput):
                 self.heard = max(time.perf_counter(), self.start + self.length) + loud[0] / frame.sample_rate
                 self.onsets.append(self.heard)
                 self.first_heard.set()
+        # A gap of near silence inside one reply separates the "Okay." from the answer.
+        pcm = np.abs(np.frombuffer(frame.data, np.int16))
+        now = max(time.perf_counter(), self.start + self.length)
+        self.length = now - self.start  # playback stalls if audio arrives late
+        if self.heard is not None and self.answer is None and now >= self.dry_at + 0.06:
+            loud = np.flatnonzero(pcm > AUDIBLE)
+            if len(loud):
+                self.answer = now + loud[0] / frame.sample_rate
+                self.pauses.append(self.answer - self.dry_at)
+        if (pcm > AUDIBLE).any():
+            self.dry_at = now + frame.duration
         self.length += frame.duration
 
     def _finish(self, interrupted):
@@ -177,9 +190,10 @@ async def main():
 
         await asyncio.wait_for(spk.first_heard.wait(), 20)
         await quiet()
-        gaps, answers = [], []
+        gaps, pauses = [], []
         for text, pcm in zip(caller, lines):
             spk.onsets.clear()
+            spk.pauses.clear()
             spk.first_heard.clear()
             mic.pcm = pcm
             while len(mic.pcm):
@@ -196,9 +210,9 @@ async def main():
                 print(f"   spoke over the caller during: {text}")
             if onsets:
                 gaps.append(onsets[0] - mic.last_voice)
-                answers.append(onsets[1 if len(onsets) > 1 else 0] - mic.last_voice)
+                pauses.append(max(spk.pauses, default=0.0))
         rows = clinic.con.execute("SELECT doctor,start,name,phone FROM appt").fetchall()
-        for name, values in (("first sound", gaps), ("answer", answers)):
+        for name, values in (("first sound", gaps), ("pause after it", pauses)):
             print(f"{args.label} {name}: median {statistics.median(values) * 1000:.0f} ms "
                   f"{[round(v * 1000) for v in values]}")
         print("   stages (median ms):", {k: round(statistics.median(v) * 1000) for k, v in stages.items()})

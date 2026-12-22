@@ -41,6 +41,7 @@ def instructions(clinic):
     return f"""You are the phone receptionist of a small clinic. Talk like a friendly person on the
 phone: one or two short sentences, one question at a time, no lists, symbols or markdown.
 Say days and times naturally, like "Monday at eleven in the morning", never as 2026-01-31 or 16:00.
+If the appointment is today or tomorrow, say that word when you offer it and when you read it back.
 Do not start with "Okay", "Alright" or "Sure"; the caller has already heard that.
 
 Now: {now():%A, %Y-%m-%d %H:%M} IST. Doctors: {doctors}.

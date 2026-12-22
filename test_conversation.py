@@ -102,3 +102,11 @@ def test_availability_lists_what_is_taken():
         d += timedelta(days=1)
     clinic.book("Dr. Arun", str(d), "11:00", "Ravi", "9876543210")
     assert f"{d}, Dr. Arun: all free except 11:00" in agent.availability(clinic)
+
+
+def test_acknowledgement_loses_its_silence():
+    import numpy as np
+    from livekit import rtc
+    pcm = np.concatenate([np.zeros(4000), np.full(8000, 5000), np.zeros(4000)]).astype(np.int16)
+    out = cf.trimmed([rtc.AudioFrame(pcm.tobytes(), 16000, 1, len(pcm))])
+    assert 8000 <= sum(f.samples_per_channel for f in out) < 9100

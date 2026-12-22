@@ -1,5 +1,7 @@
 """Score how often calls end with the right thing in the appointment book.
 
+Paced to stay inside LiveKit's request quota, so a run takes about five minutes.
+
 A second model plays each caller by text; the result is checked against the database, not
 against what the agent claims. Uses LiveKit credits and an in-memory database.
 
@@ -50,7 +52,7 @@ CASES = [
     ("simple dentist", f"Tooth ache. Want the dentist on Monday {MON} at 11 am. Name Ravi Kumar, phone {ME}.", [], [(A, MON, {"11:00"})]),
     ("simple fever", f"Fever. Want a doctor on Tuesday {TUE} at 4:30 in the evening. Name Meena, phone {ME}.", [], [(P, TUE, {"16:30"})]),
     ("all at once", f"In your first sentence give everything: Dr. Priya, Monday {MON}, 10 am, name Sita Raman, phone {ME}.", [], [(P, MON, {"10:00"})]),
-    ("vague time", f"Cough. Any time on Wednesday {WED} morning is fine, accept the first time offered. Name Anil, phone {ME}.", [], [(P, WED, {"10:00", "10:30", "11:00", "11:30", "12:00", "12:30"})]),
+    ("vague time", f"Cough. Any time on Wednesday {WED} morning is fine (say the date), accept the first time offered. Name Anil, phone {ME}.", [], [(P, WED, {"10:00", "10:30", "11:00", "11:30", "12:00", "12:30"})]),
     ("slot taken", f"Dentist on Monday {MON} at 11 am. If taken, accept 11:30. Name John, phone {ME}.", [(A, MON, "11:00")], [(A, MON, {"11:30"})]),
     ("sunday closed", f"Dentist this coming Sunday at 11 am. If closed, take Monday {MON} 11 am. Name Fathima, phone {ME}.", [], [(A, MON, {"11:00"})]),
     ("lunch hour", f"Dr. Priya Monday {MON} at 2 pm. If impossible, take 4 pm. Name Kiran, phone {ME}.", [], [(P, MON, {"16:00"})]),
@@ -74,6 +76,18 @@ Use the exact facts in your goal. Say yes when a read-back is correct, and corre
 Once the clinic says your request is done, and you want nothing else, reply exactly: DONE"""
 
 
+_next_turn = 0.0
+
+
+async def pace():
+    """LiveKit's starter quota is about 100 model requests a minute; a turn uses two or three."""
+    global _next_turn
+    clock = asyncio.get_running_loop().time
+    wait = max(0.0, _next_turn - clock())
+    _next_turn = clock() + wait + 1.9
+    await asyncio.sleep(wait)
+
+
 async def call(case, limit):
     name, goal, before, expected = case
     async with limit:
@@ -91,19 +105,20 @@ async def call(case, limit):
             model = app.build_llm()
         else:
             model = inference.LLM(model="openai/gpt-4.1-mini")
-        async with AgentSession(llm=model, tts=None, vad=None) as session:
+        async with AgentSession(llm=model, tts=None, vad=None, user_away_timeout=None) as session:
             session.on("close", lambda _: closed.set())
             session.output.audio = None
             await session.start(agent=app.Receptionist(clinic))
             try:
                 for _ in range(22):
                     view.add_message(role="user", content=said)
+                    await pace()
                     text = (await caller.chat(chat_ctx=view).collect()).text.strip()
                     if "DONE" in text or closed.is_set():
                         break
                     view.add_message(role="assistant", content=text)
                     log.append(f"caller: {text}")
-                    result = await asyncio.wait_for(session.run(user_input=text), 15)
+                    result = await asyncio.wait_for(session.run(user_input=text), 25)
                     said = " ".join(
                         e.item.text_content or "" for e in result.events
                         if e.type == "message" and e.item.role == "assistant") or "(silence)"
@@ -131,7 +146,7 @@ async def main():
         results = await asyncio.gather(*(call(c, limit) for c in cases * args.repeat))
     lost = [r[0] for r in results if not r[1] and ("Timeout" in r[3] or "APIConnection" in r[3])]
     if lost:
-        print(f"{args.label}: {len(lost)} calls hit a timeout; check the network before trusting the score")
+        print(f"{args.label}: {len(lost)} calls hit a network or quota error; rerun before trusting the score")
     good = sum(r[1] for r in results)
     print(f"{args.label}: {good}/{len(results)} calls completed correctly ({good / len(results):.0%})")
     for name, ok, got, problem, log in results:

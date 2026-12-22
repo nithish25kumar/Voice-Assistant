@@ -32,7 +32,9 @@ def sarvam_speech() -> dict:
         # "unknown" = detect the spoken language, so STT never needs switching.
         # The frame counts end an utterance after about 0.25 s of quiet instead of 0.6 s.
         "stt": sarvam.STT(language="unknown", mode="codemix",
-                          negative_frames_count=8, negative_frames_window=10),
+                          negative_frames_count=8, negative_frames_window=10,
+                          keyterms=["Dr. Arun", "Dr. Priya", "appointment", "book it",
+                                    "cancel", "reschedule", "dentist"]),
         "tts": sarvam.TTS(target_language_code="en-IN", min_buffer_size=30,
                           output_audio_codec="linear16", **VOICES["english"]),
     }

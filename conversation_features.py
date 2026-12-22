@@ -7,13 +7,17 @@
 """
 import asyncio
 import itertools
+import os
 import re
 
-from livekit.agents import RunContext, function_tool
+import numpy as np
+from livekit import rtc
+from livekit.agents import Agent, RunContext, function_tool
 
 from clinic_shared import log_event, log_latency
 
 SILENCE_SECONDS = 7.0
+ACKNOWLEDGE = os.getenv("ACKNOWLEDGE", "1") != "0"
 REPLY_DELAY = 0.25
 # People pause between groups of digits, so wait longer after asking for a number.
 NUMBER_DELAY = 1.0
@@ -29,15 +33,31 @@ GOODBYE = {
 }
 
 
+def trimmed(frames):
+    """Drop the silence around a clip: it would delay both the clip and the answer after it."""
+    pcm = np.concatenate([np.frombuffer(f.data, np.int16) for f in frames])
+    loud = np.flatnonzero(np.abs(pcm) > 300)
+    if not len(loud):
+        return frames
+    rate = frames[0].sample_rate
+    pcm = pcm[max(0, loud[0] - rate // 100): loud[-1] + rate // 20]
+    step = rate // 50
+    return [rtc.AudioFrame(c.tobytes(), rate, 1, len(c))
+            for c in (pcm[i:i + step] for i in range(0, len(pcm), step))]
+
+
 class ConversationMixin:
     ended_by_agent = False
     _silence = None
     _wired = False
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._acks, self._ack_order = {}, {}
+
     async def on_enter(self):
         if not self._wired:
             self._wired = True
-            self._acks = {}
             self._warm = asyncio.create_task(self._record_acks(self.language))
             self.session.on("user_state_changed", self._on_user_state)
             self.session.on("conversation_item_added", self._on_item)
@@ -45,29 +65,58 @@ class ConversationMixin:
 
     # --- acknowledgement -------------------------------------------------
     async def _record_acks(self, language):
-        if language in self._acks or not self.session.tts:
+        if language in self._acks or not self.session.tts or not ACKNOWLEDGE:
             return
         self._acks[language] = None  # being recorded
         clips = []
         for text in ACKS[language]:
             async with self.session.tts.synthesize(text) as stream:
-                clips.append((text, [e.frame async for e in stream]))
-        self._acks[language] = itertools.cycle(clips)
+                clips.append((text, trimmed([e.frame async for e in stream])))
+        self._ack_order[language] = itertools.cycle(clips)
+        self._acks[language] = clips
 
     def _use(self, language):
         super()._use(language)
         self._warm = asyncio.create_task(self._record_acks(language))
 
-    async def on_user_turn_completed(self, turn_ctx, new_message):
-        await super().on_user_turn_completed(turn_ctx, new_message)  # may stop the reply
-        if clips := getattr(self, "_acks", {}).get(self.language):
-            text, frames = next(clips)
+    async def llm_node(self, chat_ctx, tools, model_settings):
+        """Open each answer to the caller with an acknowledgement, before the model replies."""
+        last = chat_ctx.items[-1] if chat_ctx.items else None
+        if getattr(last, "role", None) == "user" and (clips := self._clips()):
+            yield next(clips)[0] + " "
+        async for chunk in Agent.default.llm_node(self, chat_ctx, tools, model_settings):
+            yield chunk
 
-            async def play():
-                for frame in frames:
-                    yield frame
+    async def tts_node(self, text, model_settings):
+        """Play the acknowledgement from memory while the rest is being synthesised."""
+        clips = dict(self._acks.get(self.language) or ())
+        text = aiter(text)
+        head = ""
+        async for chunk in text:
+            head += chunk
+            if head.strip() in clips or not any(c.startswith(head.strip()) for c in clips):
+                break
+        if frames := clips.get(head.strip()):
+            for frame in frames:
+                yield frame
+            head = ""
 
-            self.session.say(text, audio=play(), add_to_chat_ctx=False)
+        async def rest():
+            if head:
+                yield head
+            async for chunk in text:
+                yield chunk
+
+        quiet = True
+        async for frame in Agent.default.tts_node(self, rest(), model_settings):
+            if quiet and np.abs(np.frombuffer(frame.data, np.int16)).max(initial=0) < 100:
+                continue  # silence the voice service puts before the first word
+            quiet = False
+            yield frame
+
+    def _clips(self):
+        clips = self._acks.get(self.language)
+        return self._ack_order[self.language] if clips else None
 
     # --- silent caller ---------------------------------------------------
     def _on_user_state(self, ev):
@@ -93,6 +142,8 @@ class ConversationMixin:
     async def end_call(self, context: RunContext) -> None:
         """Say goodbye and hang up. Use only when the caller says they need nothing more."""
         text = {"english": "Thank you for calling. Goodbye.", "tamil": "அழைத்ததற்கு நன்றி. வணக்கம்."}
+        if self.ended_by_agent:  # already saying goodbye
+            return
         context.disallow_interruptions()
         self.session.say(text[self.language], allow_interruptions=False)
         self.ended_by_agent = True
