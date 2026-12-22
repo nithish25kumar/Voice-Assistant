@@ -4,7 +4,8 @@ Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents
 
 ## Features
 
-- **Voice receptionist (`agent.py`)** — LiveKit Agents with Silero VAD, turn detection, `openai/gpt-4.1-mini` (via LiveKit inference), and Sarvam speech (`stt` with auto-detect `codemix`, `tts` speaker `ritu`).
+- **Voice receptionist (`agent.py`)** — LiveKit Agents with Silero VAD, turn detection, `google/gemini-2.5-flash-lite` with `openai/gpt-4.1-mini` as backup (via LiveKit inference; set `LLM_MODEL` to change it), and Sarvam speech.
+- **Natural pacing (`conversation_features.py`)** — A pre-recorded "Okay." covers thinking time, a silent caller is asked twice before the call ends, the agent waits longer while a phone number is dictated, and each reply's delay is logged to `latency.jsonl`.
 - **Bilingual support (`language_features.py`)** — Switch between **English** (`en-IN`) and **Tamil** (`ta-IN`) mid-call or in the web UI.
 - **Safety & handoff (`receptionist_features.py`)** — Fixed regex emergency escalation (default `112`), warm SIP staff transfer (`WarmTransferTask`), and structured event logging to `calls.jsonl`.
 - **Clinic rules (`db.py`)** — SQLite storage in IST (`Asia/Kolkata`):
@@ -25,6 +26,8 @@ Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents
 .
 ├── agent.py                  # LiveKit voice receptionist worker
 ├── db.py                     # SQLite booking store & clinic rules (IST)
+├── conversation_features.py  # Acknowledgements, silent callers, latency log
+├── evals/                    # Spoken-call latency test & simulated-caller booking test
 ├── language_features.py      # English / Tamil Sarvam STT & TTS mixin
 ├── receptionist_features.py  # Emergency filter, SIP warm transfer & event log
 ├── web_server.py             # aiohttp API server & static host for the web UI
@@ -96,6 +99,13 @@ python receptionist_features.py
 ### 5. Run Tests
 ```bash
 pytest
+```
+
+### 6. Measure Speed and Booking Success
+These use a little LiveKit and Sarvam credit. They never touch `clinic.db`.
+```bash
+python evals/voice_latency.py --lines   # speaks a whole booking call and times each reply
+python evals/booking_eval.py --show     # 20 simulated callers, checked against the database
 ```
 
 ## API Endpoints (`web_server.py`)

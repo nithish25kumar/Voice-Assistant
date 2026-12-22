@@ -30,8 +30,7 @@ class Clinic:
         """)
 
     def free_slots(self, doctor, day):
-        if doctor not in DOCTORS:
-            raise ValueError(f"Unknown doctor. Choose from: {', '.join(DOCTORS)}")
+        doctor = clean_doctor(doctor)
         d = date.fromisoformat(day)
         if d.weekday() == 6:  # closed on Sunday
             return []
@@ -42,13 +41,19 @@ class Clinic:
                 and datetime.fromisoformat(f"{day} {t}") > now()]
 
     def _check(self, doctor, day, time):
-        if time not in self.free_slots(doctor, day):
-            raise ValueError("That slot is not available. Check free slots again.")
+        free = self.free_slots(doctor, day)
+        if time not in free:
+            raise ValueError(f"{time} is not available. Free that day: {', '.join(free) or 'none'}.")
 
     def book(self, doctor, day, time, name, phone):
         phone = clean_phone(phone)
         if not name.strip():
             raise ValueError("The caller's name is required.")
+        doctor, time = clean_doctor(doctor), clean_time(time)
+        # A repeated request (caller spoke over the reply) must not look like a clash.
+        for a in self.find(phone):
+            if (a["doctor"], a["start"]) == (doctor, f"{day} {time}"):
+                return a["id"]
         self._check(doctor, day, time)
         try:
             with self.con:
@@ -77,7 +82,9 @@ class Clinic:
             self.con.execute("DELETE FROM appt WHERE id=?", (appt_id,))
 
     def reschedule(self, appt_id, phone, day, time):
-        a = self._owned(appt_id, phone)
+        a, time = self._owned(appt_id, phone), clean_time(time)
+        if a["start"] == f"{day} {time}":  # already moved there
+            return
         self._check(a["doctor"], day, time)
         try:
             with self.con:
@@ -91,3 +98,22 @@ def clean_phone(phone):
     if len(digits) != 10:
         raise ValueError("A 10-digit phone number is required.")
     return digits
+
+
+def clean_doctor(doctor):
+    """Accept "Arun", "dr arun" or "dentist" for "Dr. Arun"."""
+    said = doctor.lower().replace(".", " ").split()
+    for name, speciality in DOCTORS.items():
+        if name.split()[-1].lower() in said or speciality in doctor.lower():
+            return name
+    raise ValueError(f"Unknown doctor. Choose from: {', '.join(DOCTORS)}")
+
+
+def clean_time(time):
+    """Return HH:MM from "11:00", "9:30" or "4:30 PM"."""
+    for fmt in ("%H:%M", "%I:%M %p", "%I:%M%p", "%I %p", "%I%p"):
+        try:
+            return datetime.strptime(time.strip().upper().replace(".", ""), fmt).strftime("%H:%M")
+        except ValueError:
+            pass
+    raise ValueError("Time must be 24-hour HH:MM.")
