@@ -722,7 +722,7 @@ def make_app() -> web.Application:
     allowed_origin = os.getenv("ALLOWED_ORIGIN", "").strip()
 
     @web.middleware
-    async def no_cache_api(request: web.Request, handler):
+    async def cache_headers(request: web.Request, handler):
         if request.method == "OPTIONS" and request.path.startswith("/api/") and allowed_origin:
             return web.Response(
                 status=204,
@@ -737,9 +737,12 @@ def make_app() -> web.Application:
             resp.headers["Cache-Control"] = "no-store"
             if allowed_origin:
                 resp.headers["Access-Control-Allow-Origin"] = allowed_origin
+        else:
+            # Browsers may keep the page files, but must ask whether they changed before using them.
+            resp.headers["Cache-Control"] = "no-cache"
         return resp
 
-    app.middlewares.append(no_cache_api)
+    app.middlewares.append(cache_headers)
 
     async def handle_index(request: web.Request):
         return web.FileResponse(WEB_DIR / "index.html")
