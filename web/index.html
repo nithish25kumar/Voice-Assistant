@@ -2,600 +2,312 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b4a47" />
   <title>CareDesk Clinic · Appointments &amp; Reception</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <!-- One family that covers both Latin and Tamil script. -->
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Persistent Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </div>
-        <div class="brand-text">
-          <strong>CareDesk Clinic</strong>
-          <span>Receptionist Portal</span>
-        </div>
-        <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">&times;</button>
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" /><path d="M16 9v14M9 16h14" />
+        </svg>
+        <strong>CareDesk Clinic</strong>
       </div>
 
       <nav class="nav" aria-label="Main navigation">
-        <button class="nav-item active" data-view="desk">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
-          </svg>
-          <span>Reception Desk</span>
+        <button class="nav-item active" data-view="desk" aria-current="page">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+          <span>Talk</span>
         </button>
-
         <button class="nav-item" data-view="book">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-            <path d="M12 14v4M10 16h4"/>
-          </svg>
-          <span>Book Appointment</span>
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/></svg>
+          <span>Book</span>
         </button>
-
         <button class="nav-item" data-view="lookup">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <span>My Appointments</span>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>
+          <span>My visits</span>
         </button>
-
+        <p class="nav-label">Staff</p>
         <button class="nav-item" data-view="schedule">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 6h13M8 12h13M8 18h13"/>
-            <path d="M3 6h.01M3 12h.01M3 18h.01"/>
-          </svg>
-          <span>Staff Schedule</span>
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Schedule</span>
         </button>
-
         <button class="nav-item" data-view="analytics">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"/>
-            <line x1="12" y1="20" x2="12" y2="4"/>
-            <line x1="6" y1="20" x2="6" y2="14"/>
-          </svg>
-          <span>Calls &amp; Safety</span>
+          <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>Activity</span>
         </button>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="clinic-status-card">
-          <div class="status-row">
-            <span class="dot" id="openDot"></span>
-            <strong id="openText">Checking hours…</strong>
-          </div>
-          <div class="clock-ist tabular" id="clockIst">--:--:-- IST</div>
-          <div class="hours-caption">Mon–Sat · 10:00–13:00 &amp; 16:00–19:00</div>
-        </div>
-
-        <div class="emergency-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <span>Emergency? Call <strong id="sidebarEmergencyNum">112</strong></span>
-        </div>
-      </div>
+      <p class="hours">Monday to Saturday<br />10 am to 1 pm<br />4 pm to 7 pm</p>
     </aside>
 
-    <!-- Backdrop for mobile drawer -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-    <!-- Main Content -->
     <main class="main">
       <header class="topbar">
-        <button class="menu-btn" id="menuBtn" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-          </svg>
-        </button>
-
-        <div class="topbar-title">
-          <h1 id="pageTitle">Reception Desk</h1>
-          <p id="pageSubtitle">Talk by voice or chat to book and manage appointments</p>
-        </div>
-
-        <div class="topbar-actions">
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button class="lang-btn active" data-lang="english">English</button>
-            <button class="lang-btn" data-lang="tamil">தமிழ்</button>
-          </div>
-          <button class="btn btn-primary btn-sm" id="quickBookBtn">+ Book</button>
+        <h1 id="pageTitle">Talk to reception</h1>
+        <div class="topbar-meta">
+          <span class="open-state"><span class="dot" id="openDot"></span><span id="openText">Checking hours…</span> <span class="clock" id="clockIst"></span></span>
+          <a class="emergency-link" id="emergencyLink" href="tel:112">Emergency? Call <strong id="emergencyNum">112</strong></a>
         </div>
       </header>
 
-      <!-- Global Emergency Banner (hidden by default) -->
       <div class="emergency-banner hidden" id="emergencyBanner" role="alert">
-        <div class="emergency-banner-content">
-          <strong>Emergency Detected</strong>
-          <span id="emergencyBannerText">Please call 112 immediately or go to the nearest hospital emergency department.</span>
-        </div>
-        <button class="btn btn-danger-outline btn-sm" id="dismissEmergency">Dismiss</button>
+        <p id="emergencyBannerText">Please call 112 now or go to the nearest emergency department.</p>
+        <a class="btn btn-danger" id="emergencyCallBtn" href="tel:112">Call 112</a>
+        <button class="btn btn-ghost" id="dismissEmergency">Dismiss</button>
       </div>
 
-      <!-- VIEW 1: RECEPTION DESK -->
+      <!-- TALK -->
       <section class="view active" id="view-desk">
-        <div class="stats-grid">
-          <article class="stat-card">
-            <span class="stat-label">Today's Appointments</span>
-            <strong class="stat-value tabular" id="statTodayAppts">0</strong>
-            <span class="stat-meta" id="statUpcomingMeta">0 upcoming total</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Open Slots Today</span>
-            <strong class="stat-value tabular" id="statFreeSlots">0</strong>
-            <span class="stat-meta" id="statTotalSlotsMeta">Across 2 doctors</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Total Calls</span>
-            <strong class="stat-value tabular" id="statTotalCalls">0</strong>
-            <span class="stat-meta">All inquiries handled</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Voice Receptionist</span>
-            <strong class="stat-value stat-value-sm" id="statVoiceStatus">Checking…</strong>
-            <span class="stat-meta" id="statVoiceMeta">English &amp; தமிழ்</span>
-          </article>
-        </div>
-
-        <div class="desk-grid">
-          <!-- Left: Live Voice Call Panel -->
-          <div class="card voice-card">
-            <div class="card-header">
-              <div>
-                <h2>Voice Receptionist</h2>
-                <p>Speak with our receptionist in English or Tamil</p>
-              </div>
-              <span class="badge badge-neutral" id="voiceStateBadge">Ready</span>
+        <div class="desk">
+          <div class="call" id="callPanel" data-mode="idle">
+            <div class="call-top">
+              <span id="voiceState" role="status">Voice call</span>
+              <span class="hidden" id="voiceTimer">00:00</span>
             </div>
-
-            <div class="voice-stage">
-              <div class="orb-wrap" id="voiceOrbWrap">
-                <div class="orb-ring ring-1"></div>
-                <div class="orb-ring ring-2"></div>
-                <div class="orb-core" id="voiceOrbCore">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                    <line x1="12" y1="19" x2="12" y2="22"/>
-                  </svg>
-                </div>
-              </div>
-
-              <div class="voice-status-text" id="voiceStatusText">
-                Click below to start a live voice call in your browser.
-              </div>
-              <div class="voice-timer tabular hidden" id="voiceTimer">00:00</div>
-
-              <div class="voice-name-row">
-                <label for="callerNameInput" class="sr-only">Your name</label>
-                <input
-                  type="text"
-                  id="callerNameInput"
-                  class="input"
-                  placeholder="Your name (optional, for caller ID)"
-                />
-              </div>
-
-              <div class="voice-controls">
-                <button class="btn btn-primary btn-lg" id="startVoiceBtn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                  </svg>
-                  Start Voice Call
-                </button>
-                <button class="btn btn-outline btn-lg hidden" id="muteVoiceBtn">Mute</button>
-                <button class="btn btn-danger btn-lg hidden" id="endVoiceBtn">End Call</button>
-              </div>
+            <div class="wave" id="wave" aria-hidden="true"></div>
+            <div class="call-copy">
+              <h2 id="voiceStatusText">Book your visit by talking</h2>
+              <p id="voiceHint">Speak English or Tamil. The receptionist finds a time and books it for you.</p>
             </div>
-
-            <div class="voice-room-info hidden" id="voiceRoomInfo">
-              <span>Status: <strong id="voiceAgentStatus">Connecting to receptionist…</strong></span>
+            <div class="call-controls">
+              <label class="call-name" id="callerNameRow">
+                <span>Your name (optional)</span>
+                <input type="text" id="callerNameInput" autocomplete="name" maxlength="40" />
+              </label>
+              <button class="btn btn-call" id="startVoiceBtn">
+                <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+                Start call
+              </button>
+              <button class="btn btn-call-quiet hidden" id="muteVoiceBtn" aria-pressed="false">Mute</button>
+              <button class="btn btn-hangup hidden" id="endVoiceBtn">End call</button>
             </div>
           </div>
 
-          <!-- Right: Interactive Chat Receptionist -->
-          <div class="card chat-card">
-            <div class="card-header">
-              <div>
-                <h2>Receptionist Chat</h2>
-                <p>Ask about timings, doctors, or book an appointment</p>
+          <div class="talk">
+            <div class="talk-head">
+              <h2 id="talkTitle">Type instead</h2>
+              <div class="lang-switch" id="langSwitch" role="group" aria-label="Chat language">
+                <button class="lang-btn active" data-lang="english" aria-pressed="true">English</button>
+                <button class="lang-btn" data-lang="tamil" aria-pressed="false" lang="ta">தமிழ்</button>
               </div>
-              <button class="btn btn-ghost btn-xs" id="resetChatBtn">New chat</button>
+              <button class="btn btn-ghost" id="resetChatBtn">Clear</button>
             </div>
-
-            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-
-            <div class="chip-row" id="chatChips">
-              <button class="chip" data-prompt="I want to book the dentist tomorrow morning">Book dentist</button>
-              <button class="chip" data-prompt="Find my appointments">Find appointments</button>
-              <button class="chip" data-prompt="What are your clinic hours?">Clinic hours</button>
-              <button class="chip" data-prompt="Switch to Tamil">தமிழ்</button>
-              <button class="chip" data-prompt="Speak to staff">Speak to staff</button>
-              <button class="chip chip-warn" data-prompt="I have chest pain">Emergency help</button>
+            <div class="chat-messages" id="chatMessages" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+            <div id="chatControls">
+              <div class="chip-row" id="chatChips">
+                <button class="chip" data-prompt="I want to book the dentist tomorrow morning">Book the dentist</button>
+                <button class="chip" data-prompt="Find my appointments">Find my appointments</button>
+                <button class="chip" data-prompt="Speak to staff">Speak to staff</button>
+              </div>
+              <form class="chat-form" id="chatForm">
+                <input type="text" id="chatInput" class="input" aria-label="Message" placeholder="Book Dr. Priya tomorrow at 10:00" autocomplete="off" />
+                <button type="submit" class="btn btn-primary" id="chatSendBtn">Send</button>
+              </form>
             </div>
-
-            <form class="chat-form" id="chatForm">
-              <input
-                type="text"
-                id="chatInput"
-                class="input"
-                placeholder="Type a message… e.g. 'Book Dr. Priya tomorrow at 10:00'"
-                autocomplete="off"
-              />
-              <button type="submit" class="btn btn-primary" id="chatSendBtn">Send</button>
-            </form>
           </div>
         </div>
+
+        <section class="next" aria-labelledby="nextTitle">
+          <h2 id="nextTitle">Next free times</h2>
+          <div class="next-rows" id="nextFree"></div>
+        </section>
       </section>
 
-      <!-- VIEW 2: BOOK APPOINTMENT -->
+      <!-- BOOK -->
       <section class="view" id="view-book">
         <div class="booking-layout">
-          <div class="card booking-main">
-            <div class="card-header">
-              <div>
-                <h2>1. Choose a Doctor</h2>
-                <p>Select your specialist to see live openings</p>
+          <div class="booking-steps">
+            <section>
+              <h2>Doctor</h2>
+              <div class="doctor-grid" id="doctorGrid"></div>
+            </section>
+            <section>
+              <div class="step-head">
+                <h2>Day</h2>
+                <label class="other-date">Another date <input type="date" id="bookDate" class="input" /></label>
               </div>
-            </div>
-            <div class="doctor-grid" id="doctorGrid"></div>
-
-            <div class="section-divider"></div>
-
-            <div class="card-header">
-              <div>
-                <h2>2. Pick Date &amp; Time</h2>
-                <p>Morning 10:00–13:00 · Evening 16:00–19:00 · Closed Sundays</p>
-              </div>
-              <div class="date-quick-row">
-                <button type="button" class="chip" data-day-offset="0">Today</button>
-                <button type="button" class="chip" data-day-offset="1">Tomorrow</button>
-                <button type="button" class="chip" id="nextMonChip">Next Mon</button>
-                <input type="date" id="bookDate" class="input input-sm" />
-              </div>
-            </div>
-
-            <div id="slotContainer" class="slots-area">
-              <div class="empty-inline">Select a doctor and date to load slots.</div>
-            </div>
-
-            <div class="section-divider"></div>
-
-            <div class="card-header">
-              <div>
-                <h2>3. Patient Details</h2>
-                <p>Please double-check your details before confirming</p>
-              </div>
-            </div>
-
-            <form id="bookForm" class="form-grid" novalidate>
-              <div class="field">
-                <label for="bookName">Full Name</label>
-                <input type="text" id="bookName" class="input" placeholder="e.g. Ravi Kumar" required />
-              </div>
-              <div class="field">
-                <label for="bookPhone">10-digit Phone Number</label>
-                <input type="tel" id="bookPhone" class="input tabular" placeholder="e.g. +91 98765 43210" required />
-                <span class="field-hint">Enter your 10-digit mobile number.</span>
-              </div>
-              <div class="form-error hidden" id="bookError"></div>
-              <div class="field-full">
-                <button type="submit" class="btn btn-primary btn-lg" id="reviewBookBtn">
-                  Review &amp; Confirm Booking
-                </button>
-              </div>
-            </form>
+              <div class="day-strip" id="dayStrip"></div>
+            </section>
+            <section>
+              <h2>Time</h2>
+              <div id="slotContainer" class="slots-area"><p class="empty">Loading times…</p></div>
+            </section>
+            <section>
+              <h2>Patient</h2>
+              <form id="bookForm" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="bookName">Full name</label>
+                  <input type="text" id="bookName" class="input" autocomplete="name" required />
+                </div>
+                <div class="field">
+                  <label for="bookPhone">10-digit phone number</label>
+                  <input type="tel" id="bookPhone" class="input" autocomplete="tel" inputmode="tel" required />
+                </div>
+                <div class="form-error hidden" id="bookError" role="alert"></div>
+                <button type="submit" class="btn btn-primary btn-lg" id="reviewBookBtn">Review booking</button>
+              </form>
+            </section>
           </div>
 
-          <aside class="card booking-summary">
-            <h3>Booking Summary</h3>
-            <div class="summary-rows">
-              <div class="summary-row">
-                <span>Doctor</span>
-                <strong id="sumDoctor">Not selected</strong>
-              </div>
-              <div class="summary-row">
-                <span>Specialty</span>
-                <strong id="sumSpecialty">—</strong>
-              </div>
-              <div class="summary-row">
-                <span>Date</span>
-                <strong class="tabular" id="sumDate">—</strong>
-              </div>
-              <div class="summary-row">
-                <span>Time</span>
-                <strong class="tabular" id="sumTime">Not selected</strong>
-              </div>
-              <div class="summary-row">
-                <span>Patient</span>
-                <strong id="sumName">—</strong>
-              </div>
-              <div class="summary-row">
-                <span>Phone</span>
-                <strong class="tabular" id="sumPhone">—</strong>
-              </div>
+          <aside class="booking-summary">
+            <div id="summaryRows">
+              <h2>Your visit</h2>
+              <p class="sum-when" id="sumWhen">Choose a time</p>
+              <p id="sumDoctor"></p>
+              <p id="sumPatient"></p>
             </div>
-            <div class="summary-note">
-              You will review and confirm your details before your appointment is finalized.
-            </div>
-            <div class="booking-receipt hidden" id="bookingReceipt">
-              <div class="receipt-check">✓</div>
-              <strong>Appointment Confirmed</strong>
+            <div class="hidden" id="bookingReceipt" role="status" tabindex="-1">
+              <h2>Appointment booked</h2>
+              <p class="sum-when" id="receiptWhen"></p>
               <p id="receiptText"></p>
-              <button class="btn btn-outline btn-sm" id="receiptAnotherBtn">Book another</button>
+              <button class="btn btn-call-quiet" id="receiptAnotherBtn">Book another</button>
             </div>
           </aside>
         </div>
       </section>
 
-      <!-- VIEW 3: MY APPOINTMENTS -->
+      <!-- MY VISITS -->
       <section class="view" id="view-lookup">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Find Upcoming Appointments</h2>
-              <p>Enter the 10-digit phone number used while booking</p>
-            </div>
+        <form class="lookup-form" id="lookupForm">
+          <label for="lookupPhone">Phone number used for the booking</label>
+          <div>
+            <input type="tel" id="lookupPhone" class="input" inputmode="tel" autocomplete="tel" required />
+            <button type="submit" class="btn btn-primary">Find visits</button>
           </div>
-
-          <form class="lookup-form" id="lookupForm">
-            <input
-              type="tel"
-              id="lookupPhone"
-              class="input input-lg tabular"
-              placeholder="e.g. 98765 43210 or +91 86678 93373"
-              required
-            />
-            <button type="submit" class="btn btn-primary btn-lg">Find Appointments</button>
-          </form>
-          <div class="form-error hidden" id="lookupError"></div>
-        </div>
-
-        <div id="lookupResults" class="results-grid">
-          <div class="empty-state">
-            <p>Your upcoming appointments will appear here. You can reschedule or cancel any visit.</p>
-          </div>
+          <p class="form-error hidden" id="lookupError" role="alert"></p>
+        </form>
+        <div id="lookupResults" class="visits" aria-live="polite">
+          <p class="empty">Enter your number to see, move or cancel your upcoming visits.</p>
         </div>
       </section>
 
-      <!-- VIEW 4: STAFF SCHEDULE -->
+      <!-- STAFF SCHEDULE -->
       <section class="view" id="view-schedule">
-        <div class="card">
-          <div class="schedule-toolbar">
-            <div class="toolbar-group">
-              <label class="inline-label" for="scheduleMode">View</label>
-              <select id="scheduleMode" class="input input-sm">
-                <option value="upcoming">All Upcoming</option>
-                <option value="day">Specific Day</option>
-                <option value="all">All Records</option>
-              </select>
-              <input type="date" id="scheduleDay" class="input input-sm hidden" />
-            </div>
+        <dl class="figures">
+          <div><dt>Booked today</dt><dd id="statTodayAppts">–</dd></div>
+          <div><dt>Free today</dt><dd id="statFreeSlots">–</dd></div>
+          <div><dt>Upcoming in all</dt><dd id="statUpcoming">–</dd></div>
+        </dl>
 
-            <div class="filter-pills" id="scheduleDoctorFilter">
-              <button class="pill active" data-doc="">All Doctors</button>
-              <button class="pill" data-doc="Dr. Priya">Dr. Priya</button>
-              <button class="pill" data-doc="Dr. Arun">Dr. Arun</button>
-            </div>
-
-            <div class="toolbar-group">
-              <input
-                type="search"
-                id="scheduleSearch"
-                class="input input-sm"
-                placeholder="Search name or phone…"
-              />
-              <label class="toggle-label">
-                <input type="checkbox" id="maskPhonesToggle" checked />
-                <span>Mask phones</span>
-              </label>
-              <button class="btn btn-outline btn-sm" id="refreshScheduleBtn">Refresh</button>
-            </div>
+        <div class="toolbar">
+          <select id="scheduleMode" class="input" aria-label="Which appointments">
+            <option value="upcoming">Upcoming</option>
+            <option value="day">One day</option>
+            <option value="all">All records</option>
+          </select>
+          <input type="date" id="scheduleDay" class="input hidden" aria-label="Day" />
+          <div class="pills" id="scheduleDoctorFilter" role="group" aria-label="Doctor">
+            <button class="pill active" data-doc="" aria-pressed="true">All doctors</button>
+            <button class="pill" data-doc="Dr. Priya" aria-pressed="false">Dr. Priya</button>
+            <button class="pill" data-doc="Dr. Arun" aria-pressed="false">Dr. Arun</button>
           </div>
+          <input type="search" id="scheduleSearch" class="input" aria-label="Search" placeholder="Name, phone or ID" />
+          <label class="toggle"><input type="checkbox" id="maskPhonesToggle" checked /> Hide phone numbers</label>
+          <button class="btn btn-ghost" id="refreshScheduleBtn">Refresh</button>
+        </div>
 
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Date &amp; Time (IST)</th>
-                  <th>Doctor</th>
-                  <th>Patient</th>
-                  <th>Phone</th>
-                  <th>Status</th>
-                  <th class="align-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="scheduleTbody">
-                <tr><td colspan="7" class="empty-cell">Loading appointments…</td></tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="table-wrap">
+          <table class="data-table schedule-table">
+            <thead>
+              <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Phone</th><th>ID</th><th><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody id="scheduleTbody"><tr><td colspan="6" class="empty">Loading appointments…</td></tr></tbody>
+          </table>
         </div>
       </section>
 
-      <!-- VIEW 5: CALLS & SAFETY ANALYTICS -->
+      <!-- ACTIVITY -->
       <section class="view" id="view-analytics">
-        <div class="stats-grid">
-          <article class="stat-card">
-            <span class="stat-label">Unique Calls</span>
-            <strong class="stat-value tabular" id="anCalls">0</strong>
-            <span class="stat-meta">Unique conversations</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Total Activity</span>
-            <strong class="stat-value tabular" id="anEvents">0</strong>
-            <span class="stat-meta">All clinic actions</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Emergency Alerts</span>
-            <strong class="stat-value tabular" id="anEmergencies">0</strong>
-            <span class="stat-meta" id="anEmergencyNum">Helpline: 112</span>
-          </article>
-          <article class="stat-card">
-            <span class="stat-label">Staff Requests</span>
-            <strong class="stat-value tabular" id="anHandoffs">0</strong>
-            <span class="stat-meta" id="anHandoffFailMeta">0 unavailable</span>
-          </article>
-        </div>
+        <dl class="figures">
+          <div><dt>Conversations</dt><dd id="anCalls">–</dd></div>
+          <div><dt>Emergency alerts</dt><dd id="anEmergencies">–</dd></div>
+          <div><dt>Asked for staff</dt><dd id="anHandoffs">–</dd></div>
+          <div><dt>Staff not reached</dt><dd id="anHandoffFails">–</dd></div>
+        </dl>
 
-        <div class="analytics-grid">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Activity Summary</h2>
-                <p>Overview of calls, bookings, and requests</p>
-              </div>
-              <button class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">Refresh</button>
-            </div>
-            <div id="eventBars" class="bar-chart"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Emergency Symptom Check</h2>
-                <p>Check whether a message is flagged as urgent</p>
-              </div>
-            </div>
-            <form id="emergencyTestForm" class="tester-form">
-              <input
-                type="text"
-                id="emergencyTestInput"
-                class="input"
-                placeholder="Try: 'chest pain' or 'need a dental checkup'"
-              />
+        <div class="activity-grid">
+          <section>
+            <div class="step-head"><h2>What happened</h2><button class="btn btn-ghost" id="refreshAnalyticsBtn">Refresh</button></div>
+            <div id="eventBars" class="bars"></div>
+          </section>
+          <section>
+            <h2>Test the emergency check</h2>
+            <p class="note">See whether a sentence would trigger the emergency message.</p>
+            <form id="emergencyTestForm" class="chat-form">
+              <input type="text" id="emergencyTestInput" class="input" aria-label="Sentence to test" placeholder="I have chest pain" />
               <button type="submit" class="btn btn-primary">Check</button>
             </form>
-            <div id="emergencyTestResult" class="tester-result hidden"></div>
-
-            <div class="section-divider"></div>
-            <div class="integration-list" id="safetyIntegrationList"></div>
-          </div>
+            <p id="emergencyTestResult" class="tester-result hidden" role="status"></p>
+          </section>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Recent Activity</h2>
-              <p>Latest 40 clinic entries</p>
-            </div>
-            <select id="eventTypeFilter" class="input input-sm">
-              <option value="">All activity</option>
-              <option value="call_started">Call started</option>
-              <option value="booked">Booked</option>
-              <option value="rescheduled">Rescheduled</option>
-              <option value="cancelled">Cancelled</option>
-              <option value="emergency">Emergency alert</option>
-              <option value="handoff_requested">Staff requested</option>
-              <option value="handoff_failed">Staff unavailable</option>
-            </select>
+        <section>
+          <div class="step-head">
+            <h2>Latest 40 entries</h2>
+            <select id="eventTypeFilter" class="input" aria-label="Filter activity"><option value="">All activity</option></select>
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Time (IST)</th>
-                  <th>Reference</th>
-                  <th>Activity</th>
-                </tr>
-              </thead>
-              <tbody id="analyticsTbody">
-                <tr><td colspan="3" class="empty-cell">No activity yet.</td></tr>
-              </tbody>
+              <thead><tr><th>Time</th><th>Came from</th><th>Activity</th></tr></thead>
+              <tbody id="analyticsTbody"><tr><td colspan="3" class="empty">No activity yet.</td></tr></tbody>
             </table>
           </div>
-        </div>
+        </section>
       </section>
     </main>
   </div>
 
-  <!-- Confirmation Modal (Booking Read-Back) -->
   <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="modal">
-      <div class="modal-header">
-        <h3 id="confirmModalTitle">Confirm Appointment Details</h3>
-        <button class="modal-close" data-close="confirmModal">&times;</button>
-      </div>
-      <div class="modal-body" id="confirmModalBody"></div>
+      <h2 id="confirmModalTitle">Is this right?</h2>
+      <div id="confirmModalBody"></div>
       <div class="modal-footer">
-        <button class="btn btn-outline" data-close="confirmModal">Go Back</button>
-        <button class="btn btn-primary" id="confirmModalProceed">Yes, Confirm</button>
+        <button class="btn btn-outline" data-close="confirmModal">Go back</button>
+        <button class="btn btn-primary" id="confirmModalProceed">Book visit</button>
       </div>
     </div>
   </div>
 
-  <!-- Reschedule Modal -->
   <div class="modal-backdrop hidden" id="rescheduleModal" role="dialog" aria-modal="true" aria-labelledby="rescheduleModalTitle">
     <div class="modal">
-      <div class="modal-header">
-        <h3 id="rescheduleModalTitle">Reschedule Appointment</h3>
-        <button class="modal-close" data-close="rescheduleModal">&times;</button>
+      <h2 id="rescheduleModalTitle">Move appointment</h2>
+      <p id="rescheduleInfo"></p>
+      <div class="field">
+        <label for="rescheduleDate">New date</label>
+        <input type="date" id="rescheduleDate" class="input" />
       </div>
-      <div class="modal-body">
-        <p class="modal-subtitle" id="rescheduleInfo"></p>
-        <div class="field">
-          <label for="rescheduleDate">New Date</label>
-          <input type="date" id="rescheduleDate" class="input" />
-        </div>
-        <div class="field">
-          <label>Available Times</label>
-          <div id="rescheduleSlots" class="mini-slots"></div>
-        </div>
-        <div class="form-error hidden" id="rescheduleError"></div>
-      </div>
+      <div id="rescheduleSlots" class="slot-grid mini-slots" role="group" aria-label="Free times"></div>
+      <p class="form-error hidden" id="rescheduleError" role="alert"></p>
       <div class="modal-footer">
-        <button class="btn btn-outline" data-close="rescheduleModal">Cancel</button>
-        <button class="btn btn-primary" id="rescheduleSaveBtn" disabled>Confirm New Time</button>
+        <button class="btn btn-outline" data-close="rescheduleModal">Go back</button>
+        <button class="btn btn-primary" id="rescheduleSaveBtn" disabled>Move appointment</button>
       </div>
     </div>
   </div>
 
-  <!-- Cancel Confirmation Modal -->
   <div class="modal-backdrop hidden" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
     <div class="modal">
-      <div class="modal-header">
-        <h3 id="cancelModalTitle">Cancel Appointment</h3>
-        <button class="modal-close" data-close="cancelModal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="cancelModalText"></p>
-        <div class="form-error hidden" id="cancelError"></div>
-      </div>
+      <h2 id="cancelModalTitle">Cancel this appointment?</h2>
+      <p id="cancelModalText"></p>
+      <p class="form-error hidden" id="cancelError" role="alert"></p>
       <div class="modal-footer">
-        <button class="btn btn-outline" data-close="cancelModal">Keep Appointment</button>
-        <button class="btn btn-danger" id="cancelConfirmBtn">Yes, Cancel It</button>
+        <button class="btn btn-outline" data-close="cancelModal">Keep it</button>
+        <button class="btn btn-danger" id="cancelConfirmBtn">Cancel appointment</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <!-- LiveKit browser SDK (loaded gracefully; chat & booking work offline too) -->
+  <!-- LiveKit browser SDK (chat and booking work without it) -->
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/dist/livekit-client.umd.min.js" defer></script>
-  <script src="/static/app.js?v=2" defer></script>
+  <script src="/static/app.js?v=3" defer></script>
 </body>
 </html>
