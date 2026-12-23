@@ -110,3 +110,18 @@ def test_acknowledgement_loses_its_silence():
     pcm = np.concatenate([np.zeros(4000), np.full(8000, 5000), np.zeros(4000)]).astype(np.int16)
     out = cf.trimmed([rtc.AudioFrame(pcm.tobytes(), 16000, 1, len(pcm))])
     assert 8000 <= sum(f.samples_per_channel for f in out) < 9100
+
+
+@pytest.mark.parametrize("said,expect", [
+    (["My number is 98765. 43210"], "9876543210"),
+    (["98765", "43210."], "9876543210"),
+    (["my number is 98765"], "only 5"),
+    (["Monday at 11:00"], None),
+])
+def test_digits_are_counted_in_code(said, expect):
+    ctx = agent.llm.ChatContext.empty()
+    for text in said:
+        ctx.add_message(role="assistant", content="Yes?")
+        ctx.add_message(role="user", content=text)
+    note = cf.digits_note(ctx)
+    assert expect in note if expect else note is None

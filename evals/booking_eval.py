@@ -113,7 +113,7 @@ async def call(case, limit):
                 for _ in range(22):
                     view.add_message(role="user", content=said)
                     await pace()
-                    text = (await caller.chat(chat_ctx=view).collect()).text.strip()
+                    text = (await asyncio.wait_for(caller.chat(chat_ctx=view).collect(), 25)).text.strip()
                     if "DONE" in text or closed.is_set():
                         break
                     view.add_message(role="assistant", content=text)
@@ -135,6 +135,7 @@ async def call(case, limit):
         ok = len(got) == len(expected) and all(
             any(d == g[0] and day == g[1] and g[2] in times for g in got) for d, day, times in expected)
         await caller.aclose()
+        print(f"  {'ok    ' if ok else 'FAILED'} {name} {problem[:80]}", flush=True)
         return name, ok, got, problem, log
 
 

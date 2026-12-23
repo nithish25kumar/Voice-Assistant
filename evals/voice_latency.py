@@ -1,7 +1,7 @@
 """Measure the silence a caller hears before each reply, using real speech.
 
 Prints two numbers per reply: "first sound", which is usually a short "Okay.", and "pause
-after it", the silence before the actual answer (0 when the answer follows on directly).
+after it", the longest silence in the next two seconds, before the answer gets going.
 
 Synthesises a caller with Sarvam, plays it into the agent in real time, and times the gap
 from the caller's last audible sample to the agent's first audible sample. Uses your
@@ -94,7 +94,7 @@ class Speaker(io.AudioOutput):
     def __init__(self):
         super().__init__(label="speaker", capabilities=io.AudioOutputCapabilities(pause=False))
         self.start, self.length, self.heard, self.timer = None, 0.0, None, None
-        self.answer, self.dry_at = None, 0.0
+        self.dry_at = float("inf")
         self.first_heard = asyncio.Event()
         self.pauses = []
         self.onsets = []  # when each separate utterance became audible
@@ -103,7 +103,7 @@ class Speaker(io.AudioOutput):
         await super().capture_frame(frame)
         if self.start is None:
             self.start = time.perf_counter()
-            self.heard = self.answer = None
+            self.heard, self.dry_at = None, float("inf")
             self.on_playback_started(created_at=time.time())
         if self.heard is None:
             loud = np.flatnonzero(np.abs(np.frombuffer(frame.data, np.int16)) > AUDIBLE)
@@ -115,11 +115,8 @@ class Speaker(io.AudioOutput):
         pcm = np.abs(np.frombuffer(frame.data, np.int16))
         now = max(time.perf_counter(), self.start + self.length)
         self.length = now - self.start  # playback stalls if audio arrives late
-        if self.heard is not None and self.answer is None and now >= self.dry_at + 0.06:
-            loud = np.flatnonzero(pcm > AUDIBLE)
-            if len(loud):
-                self.answer = now + loud[0] / frame.sample_rate
-                self.pauses.append(self.answer - self.dry_at)
+        if (pcm > AUDIBLE).any() and self.heard and now < self.heard + 2.0:
+            self.pauses.append(now - self.dry_at)
         if (pcm > AUDIBLE).any():
             self.dry_at = now + frame.duration
         self.length += frame.duration
@@ -210,7 +207,7 @@ async def main():
                 print(f"   spoke over the caller during: {text}")
             if onsets:
                 gaps.append(onsets[0] - mic.last_voice)
-                pauses.append(max(spk.pauses, default=0.0))
+                pauses.append(max(0.0, *spk.pauses, 0.0))
         rows = clinic.con.execute("SELECT doctor,start,name,phone FROM appt").fetchall()
         for name, values in (("first sound", gaps), ("pause after it", pauses)):
             print(f"{args.label} {name}: median {statistics.median(values) * 1000:.0f} ms "

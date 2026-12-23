@@ -18,7 +18,7 @@ from clinic_shared import log_event, log_latency
 
 SILENCE_SECONDS = 7.0
 ACKNOWLEDGE = os.getenv("ACKNOWLEDGE", "1") != "0"
-REPLY_DELAY = 0.25
+REPLY_DELAY = 0.4
 # People pause between groups of digits, so wait longer after asking for a number.
 NUMBER_DELAY = 1.0
 ASKS_NUMBER = re.compile(r"phone|number|digit|நம்பர்|எண்", re.I)
@@ -44,6 +44,25 @@ def trimmed(frames):
     step = rate // 50
     return [rtc.AudioFrame(c.tobytes(), rate, 1, len(c))
             for c in (pcm[i:i + step] for i in range(0, len(pcm), step))]
+
+
+def digits_note(chat_ctx):
+    """Count the digits the caller just said; small models miscount them.
+
+    A number given in two parts is joined with the part before it.
+    """
+    said = [m for m in chat_ctx.items if getattr(m, "role", None) == "user"]
+    if not said or said[-1] is not chat_ctx.items[-1]:
+        return None
+    parts = ["".join(c for c in m.text_content or "" if c.isdigit()) for m in said[-2:]]
+    digits = parts[-1]
+    if len(parts) == 2 and len(digits) < 10 and len(parts[0]) + len(digits) == 10:
+        digits = "".join(parts)
+    if len(digits) == 10:
+        return f"The caller's complete 10-digit phone number is {digits}. Do not ask for it again."
+    if 5 <= len(digits) < 10:
+        return f"If that was a phone number, only {len(digits)} digits were heard: {digits}."
+    return None
 
 
 class ConversationMixin:
@@ -84,6 +103,9 @@ class ConversationMixin:
         last = chat_ctx.items[-1] if chat_ctx.items else None
         if getattr(last, "role", None) == "user" and (clips := self._clips()):
             yield next(clips)[0] + " "
+        if note := digits_note(chat_ctx):
+            chat_ctx = chat_ctx.copy()
+            chat_ctx.add_message(role="system", content=note)
         async for chunk in Agent.default.llm_node(self, chat_ctx, tools, model_settings):
             yield chunk
 
