@@ -14,11 +14,11 @@ Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents
   - Hours: **Monday–Saturday, 10:00–13:00 and 16:00–19:00 IST** (30-minute slots, closed Sundays)
   - Prevents double-booking and validates 10-digit phone numbers on every change
 - **Web Portal (`web_server.py` + `web/`)** — Built with `aiohttp` (no extra build step):
-  - **Reception Desk** — Live IST open/closed status, KPIs, **Live Voice Call** (connects directly to `agent.py dev`), and **Instant Receptionist Chat** (works even without LiveKit running, with read-back confirmation, English/தமிழ் switching, and emergency detection).
-  - **Book Appointment** — Doctor selection, live Morning/Evening slot grid, and digit-by-digit phone read-back confirmation before saving.
-  - **My Appointments** — Look up upcoming visits by phone number, reschedule, or cancel.
-  - **Staff Schedule** — View upcoming, single-day, or all appointments with doctor filters, search, phone masking toggle, and inline move/cancel actions.
-  - **Calls & Safety** — Event breakdown from `calls.jsonl`, emergency regex tester, integration readiness status, and filterable recent log.
+  - **Talk** — Voice call to `agent.py dev` with live captions, a waveform driven by the real audio, and a listening/thinking/speaking state. Typed chat (works without LiveKit) and each doctor's next free times sit beside it.
+  - **Book** — Doctor, day, time and patient on one page, with the details read back before saving.
+  - **My visits** — Look up upcoming visits by phone number, move, or cancel.
+  - **Schedule** (staff) — Appointments grouped by day, with today's totals, doctor filters, search, phone masking, and move/cancel.
+  - **Activity** (staff) — Event breakdown from `calls.jsonl`, emergency check tester, and a filterable recent log.
 
 ## Project Structure
 
@@ -83,7 +83,7 @@ In a second terminal, start the LiveKit worker:
 ```bash
 python agent.py dev
 ```
-Then click **Start Voice Call** on the Reception Desk page (or test in LiveKit Agents Playground).
+Then click **Start call** on the Talk page (or test in LiveKit Agents Playground).
 
 ### 3. Local Mic Console Mode
 ```bash
