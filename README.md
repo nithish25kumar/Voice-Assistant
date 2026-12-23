@@ -2,6 +2,22 @@
 
 Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents + Sarvam AI in **English & Tamil**) or through a **web portal**, backed by SQLite (`clinic.db`) and JSONL call logging (`calls.jsonl`).
 
+**Live demo:** https://polite-phoenix-5cfca5.netlify.app. Anyone can open the staff pages there, so use made-up names and phone numbers. The first load can be slow while the backend wakes up.
+
+## Measured Results
+
+Tested on 23 December 2026 with the scripts in `evals/` (see [Measure Speed and Booking Success](#6-measure-speed-and-booking-success)).
+
+| Measure | Before tuning | Now |
+| --- | --- | --- |
+| Time until the caller hears the first sound of a reply | 2 to 2.5 s | about 0.52 s |
+| Simulated callers who ended with the right booking | not measured | 19 of 20 (95%) |
+
+- The first sound is usually a short "Okay." The answer typically follows after another 0.05 to 0.2 s.
+- After asking for a phone number, the agent waits about 1 s on purpose so it does not cut in between digits.
+- Timing came from three computer-generated spoken calls on a Mac, two in English and one in Tamil. Real phone lines add delay.
+- The 20 callers were typed conversations, so they do not include speech recognition mistakes. Real callers may score lower.
+
 ## Features
 
 - **Voice receptionist (`agent.py`)** — LiveKit Agents with Silero VAD, turn detection, `google/gemini-2.5-flash-lite` with `openai/gpt-4.1-mini` as backup (via LiveKit inference; set `LLM_MODEL` to change it), and Sarvam speech.
@@ -36,6 +52,11 @@ Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents
 │   ├── styles.css            # Responsive clinical theme
 │   └── app.js                # UI logic, chat, booking & LiveKit client
 ├── test_db.py                # Booking rule tests
+├── test_conversation.py      # Pacing, silent-caller and phone-number tests
+├── clinic_shared.py          # Constants and logging shared by the agent and web server
+├── Dockerfile, start.sh      # One container running the web server and voice agent
+├── render.yaml               # Render backend service
+├── netlify.toml              # Netlify front end and proxy to Render
 └── requirements.txt          # Python dependencies
 ```
 
@@ -47,7 +68,6 @@ Books, reschedules, and cancels clinic appointments by **voice** (LiveKit Agents
    python -m venv venv
    source venv/bin/activate        # Windows: venv\Scripts\activate
    pip install -r requirements.txt
-   pip install livekit-plugins-sarvam
    ```
 
 2. Create a `.env` file in the project root with your keys:
@@ -108,6 +128,22 @@ python evals/voice_latency.py --lines   # speaks a whole booking call and times 
 python evals/booking_eval.py --show     # 20 simulated callers, checked against the database
 ```
 
+## Deployment
+
+The live demo has two parts:
+
+- **Render** runs the `Dockerfile` as one web service: `start.sh` starts the web server and, when the LiveKit keys are set, the voice agent. `render.yaml` describes the service. Set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `SARVAM_API_KEY` in the Render dashboard.
+- **Netlify** serves the `web/` folder. `netlify.toml` forwards `/api/*` to the Render address, so change that address if you deploy your own copy.
+
+To run the same container yourself:
+
+```bash
+docker build -t clinic-receptionist .
+docker run --env-file .env -e WEB_HOST=0.0.0.0 -p 8080:8080 clinic-receptionist
+```
+
+To keep bookings when the container is replaced, attach a persistent disk and point `DB_PATH` and `CALL_LOG` at it. `render.yaml` has a commented example for a disk mounted at `/data`.
+
 ## API Endpoints (`web_server.py`)
 
 | Method | Path | Purpose |
@@ -127,6 +163,8 @@ python evals/booking_eval.py --show     # 20 simulated callers, checked against 
 
 ## Limits
 
+- There is no staff login. Anyone who can open the site can see the schedule, including patient names and phone numbers, and move or cancel visits.
+- Without a persistent disk, bookings and call logs on Render are lost whenever the service restarts or redeploys.
 - Warm SIP staff transfer requires `SIP_OUTBOUND_TRUNK_ID` and `STAFF_PHONE_NUMBER` in `.env`.
 - The emergency keyword filter in `receptionist_features.py` currently matches English phrases only.
 - In voice mode, confirmation before booking relies on the system prompt (the web UI and instant chat enforce explicit confirmation).
